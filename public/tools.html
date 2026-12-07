@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d0d0d">
+  <title>Neveryon — Member Tools</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/tools.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/polish.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <a class="nav-brand" href="/" aria-label="Neveryon beranda"><img src="/images/logo.png" alt="" width="52" height="36"><span>NEVERYON</span></a>
+    <div class="nav-links"><a href="/">Beranda</a><a href="/#explore">Generasi</a><a href="/#verified">Member</a><a class="active" href="/tools">Tools</a><a href="/join">Join</a></div>
+  </nav>
+  <main class="neveryon-tools">
+    <header><p class="eyebrow">NEVERYON MEMBER UTILITIES</p><h1>Nickname Generator</h1><p>Buat format nickname resmi Neveryon sesuai generasi.</p></header>
+    <section class="generator-card">
+      <label for="memberName">Nama kamu</label>
+      <input id="memberName" maxlength="32" placeholder="Ketik nama kamu di sini…" autocomplete="off">
+      <div class="template-list">
+        <article class="template">
+          <div><p id="gen1Preview">𝙉𝙖𝙢𝙖 𝖋𝖙 𝙉𝙑</p></div>
+          <button type="button" data-copy="gen1">Salin</button>
+        </article>
+        <article class="template">
+          <div><p id="gen2Preview">—𝐍𝐚𝐦𝐚〆𝐍𝐕</p></div>
+          <button type="button" data-copy="gen2">Salin</button>
+        </article>
+        <article class="template">
+          <div><p id="gen3Preview">𝙉𝙖𝙢𝙖✗𝙉𝙚𝙫𝙚𝙧𝙮𝙤𝙣ཧོ</p></div>
+          <button type="button" data-copy="gen3">Salin</button>
+        </article>
+      </div>
+      <p id="copyStatus" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script src="/js/sound.js"></script>
+  <script src="/js/tools.js"></script>
+</body>
+</html>

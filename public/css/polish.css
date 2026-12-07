@@ -1,0 +1,196 @@
+/* Neveryon polish — fonts, smooth blur motion, home reveal fix.
+   Loaded LAST on every page so it wins over older rules. */
+
+:root {
+  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* fallbacks that actually contain Unicode "math" letters (𝙄𝙩𝙖𝙡𝙞𝙘) */
+  --font-math: 'Noto Sans Math', 'Cambria Math', 'STIX Two Math', 'Segoe UI Symbol', 'Apple Symbols', 'Noto Sans Symbols 2', sans-serif;
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1);      /* expo-out: fast start, long soft landing */
+  --ease-soft: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+}
+
+/* ---------- Fonts ---------- */
+html, body, button, input, textarea, select,
+.btn, .btn-join, .nav-links a, .nav-brand, .member-search {
+  font-family: var(--font-ui) !important;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'cv11';
+  letter-spacing: -0.005em;
+}
+h1, h2, h3 { letter-spacing: -0.03em; line-height: 1.12; }
+h1 { font-weight: 800; letter-spacing: -0.045em; }
+p { line-height: 1.6; font-weight: 500; }
+.nav-brand { font-weight: 800; letter-spacing: .16em; }
+.nav-links a { letter-spacing: 0; font-weight: 600; }
+.btn, .btn-join { font-weight: 700; letter-spacing: -0.01em; }
+.eyebrow { letter-spacing: .24em !important; font-weight: 700; }
+input, .form-input { font-family: var(--font-mono) !important; letter-spacing: 0; }
+/* previews of the fancy-unicode nicknames must fall back to a font that has the glyphs */
+.template p, .sub-tag, #gen1Preview, #gen2Preview, #gen3Preview, #italicPreview {
+  font-family: var(--font-ui), var(--font-math) !important;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+
+/* ---------- Home reveal fix ----------
+   Old CSS waited for .active, old JS added .visible → every section stayed
+   invisible. Both classes now work. */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 38px, 0) scale(.985);
+  filter: blur(14px);
+  transition:
+    opacity .95s var(--ease-soft),
+    transform 1.15s var(--ease-out),
+    filter .95s var(--ease-soft);
+  will-change: opacity, transform, filter;
+}
+.reveal.visible,
+.reveal.active {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  will-change: auto;
+}
+
+/* ---------- Hero entrance (staggered motion-blur in) ---------- */
+@keyframes blurIn {
+  0%   { opacity: 0; filter: blur(18px); transform: translate3d(0, 26px, 0) scale(.96); }
+  55%  { opacity: 1; }
+  100% { opacity: 1; filter: blur(0);    transform: none; }
+}
+.hero-section .card,
+.hero-section h1,
+.hero-section p,
+.hero-section .btn-wrapper {
+  animation: blurIn 1.15s var(--ease-out) both;
+}
+.hero-section .card:nth-child(1) { animation-delay: .10s; }
+.hero-section .card:nth-child(2) { animation-delay: .20s; }
+.hero-section .card:nth-child(3) { animation-delay: .30s; }
+.hero-section h1                 { animation-delay: .42s; }
+.hero-section p                  { animation-delay: .54s; }
+.hero-section .btn-wrapper       { animation-delay: .66s; }
+.site-nav { animation: navDrop .9s var(--ease-out) both; }
+@keyframes navDrop {
+  from { opacity: 0; filter: blur(10px); transform: translate(-50%, -18px); }
+  to   { opacity: 1; filter: blur(0);    transform: translate(-50%, 0); }
+}
+
+/* ---------- Interactions ---------- */
+.card { transition: transform .6s var(--ease-out), box-shadow .6s var(--ease-out); }
+.card-wrapper .card:hover { transform: translateY(-6px) scale(1.04); box-shadow: 0 26px 50px rgba(0,0,0,.7); }
+.btn, .btn-join, .slider button, .tiktok-profile-link, .template button, .nav-links a {
+  transition: background .35s var(--ease-soft), border-color .35s var(--ease-soft),
+              transform .45s var(--ease-out), box-shadow .45s var(--ease-out), color .3s ease !important;
+}
+.btn:hover, .btn-join:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+.btn:active, .btn-join:active, .slider button:active, .tiktok-profile-link:active { transform: scale(.95); transition-duration: .12s !important; }
+
+/* Slider: image/title blur-slide in the direction you navigate */
+@keyframes slideFromRight { from { opacity: 0; filter: blur(14px); transform: translate3d(34px,0,0) scale(.96); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes slideFromLeft  { from { opacity: 0; filter: blur(14px); transform: translate3d(-34px,0,0) scale(.96); } to { opacity: 1; filter: blur(0); transform: none; } }
+.slide.active { animation: slideFromRight .75s var(--ease-out) both; }
+.slider[data-dir='prev'] .slide.active { animation-name: slideFromLeft; }
+
+/* Info modal */
+@keyframes modalBackdrop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalCard { from { opacity: 0; filter: blur(14px); transform: translate3d(0,22px,0) scale(.94); } to { opacity: 1; filter: blur(0); transform: none; } }
+.modal { animation: modalBackdrop .35s ease-out both !important; }
+.modal .modal-content { animation: modalCard .6s var(--ease-out) both; }
+
+/* Member cards: staggered blur-in */
+.verified-member-card {
+  animation: blurIn .9s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+  transition: transform .5s var(--ease-out), border-color .4s ease, box-shadow .5s var(--ease-out);
+}
+.verified-member-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,.22); box-shadow: 0 22px 44px rgba(0,0,0,.45); }
+
+/* ---------- Nickname generator ---------- */
+.template-list {
+  filter: blur(14px);
+  transform: translate3d(0, 14px, 0);
+  transition:
+    max-height .8s var(--ease-out),
+    margin-top .6s var(--ease-out),
+    opacity .55s var(--ease-soft),
+    filter .75s var(--ease-soft),
+    transform .85s var(--ease-out),
+    visibility 0s linear .8s;
+}
+.template-list.is-visible {
+  max-height: 560px;
+  filter: none;
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0s;
+}
+.template {
+  animation: none !important;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translate3d(0, 18px, 0) scale(.98);
+  transition: opacity .7s var(--ease-soft), filter .7s var(--ease-soft), transform .85s var(--ease-out),
+              background .3s ease, border-color .3s ease;
+}
+.template-list.is-visible .template { opacity: 1; filter: none; transform: none; }
+.template-list.is-visible .template:nth-child(1) { transition-delay: .04s; }
+.template-list.is-visible .template:nth-child(2) { transition-delay: .11s; }
+.template-list.is-visible .template:nth-child(3) { transition-delay: .18s; }
+.template-list.is-visible .template:nth-child(4) { transition-delay: .25s; }
+.template:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.18); }
+.template p { transition: opacity .2s ease; }
+#copyStatus.pop { animation: statusPop .5s var(--ease-out); }
+@keyframes statusPop { from { opacity: 0; filter: blur(6px); transform: translateY(6px); } to { opacity: 1; filter: none; transform: none; } }
+
+/* Join page panels */
+.step-panel.active { animation: blurIn .8s var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; filter: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
+
+.template > div { text-align: left; }
+
+
+/* ---------- Logo: plain logo, no frame ---------- */
+.nav-brand img,
+.site-nav .nav-brand img {
+  width: auto !important;
+  height: 34px !important;
+  max-width: 54px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,.45));
+}
+@media (max-width: 650px) {
+  .nav-brand img, .site-nav .nav-brand img { height: 28px !important; max-width: 44px; }
+}
+
+/* ---------- Member section: tight, no description ---------- */
+#verified.subadmin-section { padding: 30px 16px 56px; margin-top: 0; }
+#verified .member-section-title { margin: 0 0 6px; }
+#verified .verified-members { margin-top: 14px; }
+#explore { min-height: auto; padding-bottom: 12px; }
+#member-count { padding-top: 36px; padding-bottom: 0; }
+.members-empty { margin: 0; }
+
+/* ---------- Nickname generator: unlabeled cards, clean placeholder ---------- */
+.template > div { text-align: left; }
+.template p { margin: 0; line-height: 1.45; }
+.generator-card input, #memberName { font-family: var(--font-ui) !important; letter-spacing: 0; font-size: 16px; font-weight: 500; }
+.generator-card input::placeholder { color: #6c6c75; opacity: 1; font-weight: 500; }
+.generator-card input:focus::placeholder { color: #4a4a52; }
+#copyStatus { min-height: 0; margin: 0; }
+#copyStatus:not(:empty) { margin-top: 14px; min-height: 18px; }
+.generator-card { padding-bottom: 22px; }
