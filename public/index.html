@@ -36,7 +36,7 @@
 
     <link href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&display=swap' rel='stylesheet'>
     <link rel='stylesheet' href='/css/main.css?v=1'>
-    <link rel='stylesheet' href='/css/polish.css?v=1'>
+    <link rel='stylesheet' href='/css/polish.css?v=2'>
     <noscript><style>.reveal{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
 
 
@@ -166,9 +166,31 @@
 
         <section id='verified' class='subadmin-section reveal'>
             <h2 class='member-section-title'>Member Of Neveryon</h2>
+            <div id='memberControls' class='mdir-controls' hidden>
+                <label class='mdir-search'>
+                    <svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='11' r='7' fill='none' stroke='currentColor' stroke-width='2'/><path d='m20 20-3.5-3.5' stroke='currentColor' stroke-width='2' stroke-linecap='round'/></svg>
+                    <input id='memberSearch' type='search' placeholder='Cari nama atau @username' autocomplete='off' autocapitalize='off' spellcheck='false' aria-label='Cari member'>
+                </label>
+                <div class='mdir-row'>
+                    <div id='memberGenFilter' class='mdir-chips' role='group' aria-label='Kategori generasi'>
+                        <button type='button' class='mdir-chip active' data-gen='all' aria-pressed='true'>Semua</button>
+                        <button type='button' class='mdir-chip' data-gen='Gen 1' aria-pressed='false'>Gen 1</button>
+                        <button type='button' class='mdir-chip' data-gen='Gen 2' aria-pressed='false'>Gen 2</button>
+                        <button type='button' class='mdir-chip' data-gen='Gen 3' aria-pressed='false'>Gen 3</button>
+                    </div>
+                    <div id='memberSort' class='mdir-chips mdir-sort' role='group' aria-label='Urutkan'>
+                        <button type='button' class='mdir-chip active' data-sort='followers' aria-pressed='true'>Follower</button>
+                        <button type='button' class='mdir-chip' data-sort='likes' aria-pressed='false'>Like</button>
+                        <button type='button' class='mdir-chip' data-sort='name' aria-pressed='false'>Nama A-Z</button>
+                        <button type='button' class='mdir-chip' data-sort='videos' aria-pressed='false'>Video</button>
+                    </div>
+                </div>
+                <p id='memberCount' class='mdir-count' aria-live='polite'></p>
+            </div>
             <div id='verifiedMembers' class='verified-members' aria-live='polite'>
                 <div class='members-loading'>Memuat member terverifikasi...</div>
             </div>
+            <nav id='memberPager' class='mdir-pager' aria-label='Halaman member' hidden></nav>
             <noscript>Aktifkan JavaScript untuk melihat daftar member.</noscript>
             </section>
 
@@ -181,5 +203,5 @@
     </div>
 
     <script src='/js/sound.js'></script>
-    <script src='/js/index.js'></script>
+    <script src='/js/index.js?v=2'></script>
 </body>

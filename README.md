@@ -32,6 +32,12 @@ Env (Vercel → Settings → Environment Variables):
 | `DB_REPO` / `DB_BRANCH` / `DB_FILE` | tidak | Default `seikaexe/neveryon-db` / `main` / `members.json` |
 | `API_SECRET` | disarankan | Kunci enkripsi response TikTok |
 
+## Direktori member (beranda)
+
+Alur otomatis: `/join` lolos seleksi → `registerMember()` menulis ke `members.json` → `/api/members` membaca database + profil TikTok terbaru → tampil di bagian *Member Of Neveryon*. Data di-cache CDN ±2 menit, jadi member baru muncul paling lambat beberapa menit setelah lolos.
+
+Di halaman: kolom cari (nama/@username, huruf bergaya ikut terbaca), filter Semua / Gen 1 / Gen 2 / Gen 3, urutan Follower / Like / Nama A-Z / Video, dan tombol halaman (12 member per halaman, muncul otomatis bila lebih dari 12). API membaca maksimal 240 member (`MAX_MEMBERS` di `api/members.ts`).
+
 ## Deploy
 
 1. Push repo ini ke `github.com/seikaexe/neveryon-site`.

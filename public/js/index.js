@@ -127,6 +127,137 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[c]);
   }
+  // ---------- Member directory: cari, filter generasi, urutkan, halaman ----------
+  const PAGE_SIZE = 12;
+  const state = { all: [], gen: 'all', sort: 'followers', query: '', page: 1 };
+
+  // Huruf bergaya (𝙉𝙑, ＮＶ, ...) dilipat ke huruf biasa supaya pencarian & urutan A-Z konsisten.
+  const fold = (value) => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  function numeric(value) {
+    const n = Number(value);
+    return value === null || value === undefined || value === '' || !Number.isFinite(n) ? null : n;
+  }
+
+  function visibleMembers() {
+    const q = fold(state.query).replace(/^@/, '');
+    let list = state.all.filter((m) => (state.gen === 'all' || m.generation === state.gen)
+      && (!q || m._name.includes(q) || m._user.includes(q)));
+    const key = { followers: 'followers', likes: 'likes', videos: 'videos' }[state.sort];
+    list = list.slice().sort((a, b) => {
+      if (state.sort === 'name') return a._name.localeCompare(b._name, 'id') || a._user.localeCompare(b._user);
+      const x = numeric(a[key]), y = numeric(b[key]);
+      if (x === null && y === null) return a._name.localeCompare(b._name, 'id');
+      if (x === null) return 1; // data kosong selalu di bawah
+      if (y === null) return -1;
+      return y - x || a._name.localeCompare(b._name, 'id');
+    });
+    return list;
+  }
+
+  function memberCard(member, index) {
+    const profileUrl = `https://www.tiktok.com/@${encodeURIComponent(member.username)}`;
+    const avatar = member.avatar || '/images/logo.png';
+    return `<article class="verified-member-card" style="--i:${index}">
+      <img class="member-avatar" src="${escapeHtml(avatar)}" alt="Foto profil ${escapeHtml(member.nickname)}" loading="lazy" referrerpolicy="no-referrer">
+      <div class="member-identity">
+        <h3>${escapeHtml(member.nickname)}</h3>
+        <p class="member-username">@${escapeHtml(member.username)}</p>
+        <span class="member-generation">${escapeHtml(member.generation)}</span>
+      </div>
+      <div class="member-stats">
+        <div><strong>${number(member.followers)}</strong><span>Followers</span></div>
+        <div><strong>${number(member.likes)}</strong><span>Like</span></div>
+        <div><strong>${number(member.videos)}</strong><span>Video</span></div>
+      </div>
+      <a class="tiktok-profile-link" href="${profileUrl}" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.5v8.1a6.3 6.3 0 1 1-5.4-6.2v3.4a2.9 2.9 0 1 0 2 2.8V2h3.4c.2 2 1.7 3.8 4.2 4.1v1z"/></svg>
+        <span>Lihat Profil TikTok</span>
+      </a>
+    </article>`;
+  }
+
+  // 1 … 4 5 6 … 20
+  function pageList(current, total) {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const set = new Set([1, total, current - 1, current, current + 1]);
+    if (current <= 3) { set.add(2); set.add(3); set.add(4); }
+    if (current >= total - 2) { set.add(total - 1); set.add(total - 2); set.add(total - 3); }
+    const nums = [...set].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+    const out = [];
+    nums.forEach((n, i) => { if (i && n - nums[i - 1] > 1) out.push('…'); out.push(n); });
+    return out;
+  }
+
+  function renderMembers({ scroll = false } = {}) {
+    const root = $('verifiedMembers');
+    const pager = $('memberPager');
+    const count = $('memberCount');
+    const list = visibleMembers();
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    state.page = Math.min(Math.max(1, state.page), pages);
+    const start = (state.page - 1) * PAGE_SIZE;
+    const slice = list.slice(start, start + PAGE_SIZE);
+
+    if (!list.length) {
+      root.innerHTML = '<p class="members-empty">Tidak ada member yang cocok.</p>';
+      count.textContent = '';
+    } else {
+      root.innerHTML = slice.map(memberCard).join('');
+      count.textContent = `Menampilkan ${start + 1}–${start + slice.length} dari ${list.length} member`;
+    }
+
+    if (pages <= 1) { pager.hidden = true; pager.innerHTML = ''; }
+    else {
+      pager.hidden = false;
+      pager.innerHTML =
+        `<button type="button" class="mdir-page nav" data-page="${state.page - 1}" ${state.page === 1 ? 'disabled' : ''} aria-label="Halaman sebelumnya">‹</button>`
+        + pageList(state.page, pages).map((n) => n === '…'
+          ? '<span class="mdir-gap" aria-hidden="true">…</span>'
+          : `<button type="button" class="mdir-page${n === state.page ? ' active' : ''}" data-page="${n}" ${n === state.page ? 'aria-current="page"' : ''}>${n}</button>`).join('')
+        + `<button type="button" class="mdir-page nav" data-page="${state.page + 1}" ${state.page === pages ? 'disabled' : ''} aria-label="Halaman berikutnya">›</button>`;
+    }
+
+    if (scroll) {
+      const top = $('verified').getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+
+  function setupMemberControls() {
+    const controls = $('memberControls');
+    controls.hidden = false;
+
+    let timer = 0;
+    $('memberSearch').addEventListener('input', (event) => {
+      window.clearTimeout(timer);
+      const value = event.target.value;
+      timer = window.setTimeout(() => { state.query = value; state.page = 1; renderMembers(); }, 120);
+    });
+
+    const bindChips = (id, attr, key) => $(id).addEventListener('click', (event) => {
+      const chip = event.target.closest('.mdir-chip');
+      if (!chip) return;
+      state[key] = chip.dataset[attr];
+      state.page = 1;
+      $(id).querySelectorAll('.mdir-chip').forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('active', on);
+        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderMembers();
+    });
+    bindChips('memberGenFilter', 'gen', 'gen');
+    bindChips('memberSort', 'sort', 'sort');
+
+    $('memberPager').addEventListener('click', (event) => {
+      const btn = event.target.closest('.mdir-page');
+      if (!btn || btn.disabled) return;
+      state.page = Number(btn.dataset.page);
+      renderMembers({ scroll: true });
+    });
+  }
+
   async function loadMembers() {
     const root = $('verifiedMembers');
     if (!root) return;
@@ -136,31 +267,12 @@
       // Error dari server bisa berupa objek ({error:{code,message}}), jangan dijadikan teks.
       if (!response.ok || !data?.success || !Array.isArray(data.members)) throw new Error('Daftar member tidak tersedia.');
       if (!data.members.length) {
-
         root.innerHTML = '<p class="members-empty">Belum ada member</p>';
         return;
       }
-      root.innerHTML = data.members.map((member, index) => {
-        const profileUrl = `https://www.tiktok.com/@${encodeURIComponent(member.username)}`;
-        const avatar = member.avatar || '/images/logo.png';
-        return `<article class="verified-member-card" style="--i:${index}">
-          <img class="member-avatar" src="${escapeHtml(avatar)}" alt="Foto profil ${escapeHtml(member.nickname)}" loading="lazy" referrerpolicy="no-referrer">
-          <div class="member-identity">
-            <h3>${escapeHtml(member.nickname)}</h3>
-            <p class="member-username">@${escapeHtml(member.username)}</p>
-            <span class="member-generation">${escapeHtml(member.generation)}</span>
-          </div>
-          <div class="member-stats">
-            <div><strong>${number(member.followers)}</strong><span>Followers</span></div>
-            <div><strong>${number(member.likes)}</strong><span>Like</span></div>
-            <div><strong>${number(member.videos)}</strong><span>Video</span></div>
-          </div>
-          <a class="tiktok-profile-link" href="${profileUrl}" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 7.1a6.8 6.8 0 0 1-4.2-1.5v8.1a6.3 6.3 0 1 1-5.4-6.2v3.4a2.9 2.9 0 1 0 2 2.8V2h3.4c.2 2 1.7 3.8 4.2 4.1v1z"/></svg>
-            <span>Lihat Profil TikTok</span>
-          </a>
-        </article>`;
-      }).join('');
+      state.all = data.members.map((m) => ({ ...m, _name: fold(m.nickname), _user: fold(m.username) }));
+      setupMemberControls();
+      renderMembers();
     } catch (error) {
       root.innerHTML = '<p class="members-empty">Daftar member tidak tersedia.</p>';
     }

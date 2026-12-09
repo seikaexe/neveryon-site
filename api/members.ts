@@ -7,13 +7,24 @@ import { nicknameEligible, getGeneration } from '../src/eligibility.js';
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method tidak diizinkan.' });
   // Daftar member dibaca dari database GitHub (seikaexe/neveryon-db → members.json).
-  // shortcut: halaman menampilkan hingga 100 anggota; tambahkan pagination bila daftar melebihi kapasitas ini.
+  // Front-end membagi daftar jadi halaman (12/halaman). Batas ini menjaga fungsi serverless tetap di bawah maxDuration.
+  const MAX_MEMBERS = 240;
+  const CONCURRENCY = 12;
   let usernames;
-  try { usernames = (await readMembers()).slice(0, 100); }
+  try { usernames = (await readMembers()).slice(0, MAX_MEMBERS); }
   catch { return res.status(503).json({ success: false, error: 'Database tidak tersedia.' }); }
   res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
   if (!usernames.length) return res.status(200).json({ success: true, members: [] });
-  const results = await Promise.allSettled(usernames.map(username => getProfile(username)));
+  // Ambil profil TikTok bertahap (CONCURRENCY sekaligus) supaya tidak menembak ratusan request bersamaan.
+  const results = new Array(usernames.length);
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, usernames.length) }, async () => {
+    while (cursor < usernames.length) {
+      const i = cursor++;
+      try { results[i] = { status: 'fulfilled', value: await getProfile(usernames[i]) }; }
+      catch (reason) { results[i] = { status: 'rejected', reason }; }
+    }
+  }));
   const members = results.flatMap((result, index) => {
     if (result.status !== 'fulfilled') return [];
     const profile = result.value;
