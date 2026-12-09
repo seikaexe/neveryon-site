@@ -202,3 +202,4 @@ input, .form-input { font-family: var(--font-mono) !important; letter-spacing: 0
 #copyStatus { min-height: 0; margin: 0; }
 #copyStatus:not(:empty) { margin-top: 14px; min-height: 18px; }
 .generator-card { padding-bottom: 22px; }
+#generasi { min-height: auto; padding-bottom: 12px; }
