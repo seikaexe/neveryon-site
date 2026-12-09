@@ -39,9 +39,41 @@
     });
   }
 
-  // Hero explore button scrolls to generation section.
+  // Hero explore button: smooth, eased scroll to the 3-generation list (centered, clear of the fixed nav).
+  // Native `behavior: 'smooth'` lasts only ~0.4 s and varies per browser, so the easing is done here.
+  function smoothScrollTo(targetY, duration = 1100) {
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+    if (Math.abs(distance) < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { window.scrollTo(0, targetY); return; }
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); // easeInOutCubic
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto'; // CSS `scroll-behavior: smooth` would fight every frame
+    let startTime = null;
+    let cancelled = false;
+    const cancel = () => { cancelled = true; };
+    ['wheel', 'touchstart', 'keydown'].forEach((type) => window.addEventListener(type, cancel, { passive: true, once: true }));
+    const step = (now) => {
+      if (startTime === null) startTime = now;
+      const t = Math.min((now - startTime) / duration, 1);
+      window.scrollTo(0, startY + distance * ease(t));
+      if (t < 1 && !cancelled) { requestAnimationFrame(step); return; }
+      root.style.scrollBehavior = previous;
+    };
+    requestAnimationFrame(step);
+  }
   const exploreButton = document.querySelector('.btn-explore');
-  exploreButton?.addEventListener('click', () => $('generasi')?.scrollIntoView({ behavior: 'smooth' }));
+  exploreButton?.addEventListener('click', (event) => {
+    event.preventDefault();
+    const target = $('generasi');
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    // Center the section in the viewport; fall back to its top when it is taller than the screen.
+    const centered = rect.top + window.scrollY - Math.max(0, (window.innerHeight - rect.height) / 2);
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    smoothScrollTo(Math.max(0, Math.min(centered, maxY)));
+  });
 
   // Generation slider.
   const slides = [...document.querySelectorAll('.slider .slide')];
