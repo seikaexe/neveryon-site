@@ -10,28 +10,36 @@ const INVISIBLE = /[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200
 
 // Huruf mirip yang tidak punya dekomposisi Unicode (NFKD tidak mengubahnya).
 const CONFUSABLE: Record<string, string> = {
-  'ɴ': 'n', 'ᴠ': 'v',        // small caps
+  // small caps (ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ)
+  'ᴀ': 'a', 'ʙ': 'b', 'ᴄ': 'c', 'ᴅ': 'd', 'ᴇ': 'e', 'ꜰ': 'f', 'ɢ': 'g', 'ʜ': 'h', 'ɪ': 'i',
+  'ᴊ': 'j', 'ᴋ': 'k', 'ʟ': 'l', 'ᴍ': 'm', 'ɴ': 'n', 'ᴏ': 'o', 'ᴘ': 'p', 'ǫ': 'q', 'ʀ': 'r',
+  'ꜱ': 's', 'ᴛ': 't', 'ᴜ': 'u', 'ᴠ': 'v', 'ᴡ': 'w', 'ʏ': 'y', 'ᴢ': 'z',
   'Ν': 'n', 'ν': 'v',        // Yunani
   'Ѵ': 'v', 'ѵ': 'v',        // Cyrillic Izhitsa
 };
 
-function foldChar(ch: string): string {
-  if (CONFUSABLE[ch]) return CONFUSABLE[ch];
+// Small caps dan huruf kapital bergaya dianggap huruf BESAR.
+const CONFUSABLE_UPPER = new Set([...'ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡʏᴢ', 'Ν', 'Ѵ']);
+
+function foldChar(ch: string): { s: string; upper: boolean } {
+  if (CONFUSABLE[ch]) return { s: CONFUSABLE[ch], upper: CONFUSABLE_UPPER.has(ch) };
   const cp = ch.codePointAt(0) as number;
-  // 🅐-🅩 (negative circled) dan 🅰-🆉 (negative squared) tidak punya dekomposisi.
-  if (cp >= 0x1f150 && cp <= 0x1f169) return String.fromCharCode(97 + cp - 0x1f150);
-  if (cp >= 0x1f170 && cp <= 0x1f189) return String.fromCharCode(97 + cp - 0x1f170);
+  // 🅐-🅩 (negative circled) dan 🅰-🆉 (negative squared) tidak punya dekomposisi (selalu kapital).
+  if (cp >= 0x1f150 && cp <= 0x1f169) return { s: String.fromCharCode(97 + cp - 0x1f150), upper: true };
+  if (cp >= 0x1f170 && cp <= 0x1f189) return { s: String.fromCharCode(97 + cp - 0x1f170), upper: true };
   // NFKD menyamakan 𝙉𝙑, 𝐍𝐕, ＮＶ, ⓝⓥ, ᴺᵛ, dll. ke huruf biasa; aksen/coretan dibuang.
-  return ch.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const n = ch.normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  return { s: n.toLowerCase(), upper: n !== n.toLowerCase() };
 }
 
 // Hasil lipatan per karakter, plus penanda apakah karakter aslinya huruf bergaya (bukan ASCII).
-function fold(value: unknown): { c: string; styled: boolean }[] {
-  const out: { c: string; styled: boolean }[] = [];
+function fold(value: unknown): { c: string; styled: boolean; upper: boolean }[] {
+  const out: { c: string; styled: boolean; upper: boolean }[] = [];
   for (const ch of String(value || '')) {
     if (INVISIBLE.test(ch)) continue;
     const styled = (ch.codePointAt(0) as number) > 0x7f;
-    for (const c of foldChar(ch)) out.push({ c, styled });
+    const f = foldChar(ch);
+    for (const c of f.s) out.push({ c, styled, upper: f.upper });
   }
   return out;
 }
@@ -44,10 +52,19 @@ export function nicknameEligible(nickname: unknown): boolean {
   if (text.replace(/[^a-z0-9]/g, '').includes('neveryon')) return true;
   // "NV" harus berdiri sendiri (tidak dihitung di dalam kata seperti "Canvas" atau "Envy").
   if (/(?<![a-z])nv(?![a-z])/.test(text)) return true;
+  // "NV" huruf kapital boleh menempel di akhir kata: "IkyyNV", "𝙄𝙠𝙮𝙮𝙉𝙑", "SeikaNV".
+  // Syarat: tidak didahului huruf kapital lain dan tidak diikuti huruf lain (tolak "CANVAS", "ENVY", "NVidia").
+  for (let i = 0; i < chars.length - 1; i++) {
+    if (chars[i].c !== 'n' || chars[i + 1].c !== 'v' || !chars[i].upper || !chars[i + 1].upper) continue;
+    const prev = chars[i - 1], next = chars[i + 2];
+    if (prev && /[a-z]/.test(prev.c) && prev.upper) continue;
+    if (next && /[a-z]/.test(next.c)) continue; // harus di akhir kata ("𝙉𝙑𝙓", "NVidia" ditolak)
+    return true;
+  }
   // NV bergaya (𝙉𝙑, 𝐍𝐕, ...) sengaja ditulis sebagai logo, jadi boleh menempel pada teks biasa:
   // "Seika𝙉𝙑". Syaratnya satu rangkaian huruf bergaya itu persis "NV" ("𝙉𝙑𝙓" tidak lolos).
   let run = '';
-  for (const { c, styled } of [...chars, { c: ' ', styled: false }]) {
+  for (const { c, styled } of [...chars, { c: ' ', styled: false, upper: false }]) {
     if (styled && /[a-z]/.test(c)) { run += c; continue; }
     if (run === 'nv') return true;
     run = '';
