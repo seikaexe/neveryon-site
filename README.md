@@ -54,7 +54,7 @@ Repo website dan database dapat sama-sama privat. Beri instalasi GitHub Vercel a
 
 ### Sumber data TikTok
 
-Profil dan video diambil langsung dari HTML publik TikTok, tanpa API key dan tanpa layanan pihak ketiga. Jika TikTok menampilkan tantangan WAF, profil dibaca dari halaman `/embed/@user` milik TikTok. Halaman embed tidak memuat jumlah video total dan jumlah teman, jadi keduanya tampil sebagai `—`.
+Profil dan video diambil langsung dari HTML publik TikTok, tanpa API key dan tanpa layanan pihak ketiga. Halaman `/@user` dibaca lebih dulu (format `__UNIVERSAL_DATA_FOR_REHYDRATION__`, lalu `SIGI_STATE` lama). Redirect diikuti hanya ke host TikTok, gangguan sesaat dicoba ulang satu kali. Jika TikTok menampilkan tantangan WAF/403 atau jumlah pengikut tidak terbaca, profil dibaca dari halaman `/embed/@user`; `/api/join` meminta kedua halaman bersamaan agar cepat. Embed tidak selalu memuat jumlah video dan teman; bila tidak ada, keduanya tampil `—`. Jika keduanya diblokir, API mengembalikan kode `TIKTOK_BLOCKED` (tidak pernah profil palsu).
 
 Seleksi: nickname mengandung `Neveryon`/`NV` dan jumlah pengikut masuk rentang Gen. Pengujian: `npm test` (butuh Node 22).
 

@@ -10,10 +10,11 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
  const username=normalizeUsername(String(req.query.username||''));
  if(!/^[a-z0-9._]{1,24}$/.test(username)) return res.status(400).json({success:false,error:'Username TikTok tidak valid.'});
  try {
-  const profile=await getProfile(username); const nickname=String(profile?.user?.nickname||'').trim();
+  const profile=await getProfile(username,{parallel:true}); const nickname=String(profile?.user?.nickname||'').trim();
   if(!nickname) return res.status(422).json({success:false,error:'Nickname TikTok tidak terbaca. Coba lagi nanti.'});
   const stats=profile.stats || {};
   const followers=stats.followerCount;
+  if(!Number.isSafeInteger(followers)) return res.status(502).json({success:false,code:'TIKTOK_UNREADABLE',error:'Jumlah pengikut tidak terbaca dari TikTok. Coba lagi sebentar lagi.'});
   const generation=getGeneration(followers);
   const eligible=nicknameEligible(nickname) && Boolean(generation);
   // Database bersifat best-effort: kegagalan mencatat tidak boleh menahan tautan grup.
@@ -27,6 +28,7 @@ export default async function handler(req: VercelRequest,res: VercelResponse) {
   return res.status(200).json({success:true,username,nickname,eligible,message,videos:stats.videoCount,registered,
    profile:{avatar:profile.user.avatarLarger||profile.user.avatarMedium||'',followers,friends:stats.friendCount,likes:stats.heartCount,generation,groupUrl:eligible ? groups[generation] : ''}});
  } catch (error) {
+  if (error?.code==='TIKTOK_NOT_FOUND') return res.status(404).json({success:false,code:error.code,error:'Akun TikTok tidak ditemukan. Periksa username.'});
   if (error?.code==='TIKTOK_BLOCKED' || error?.code==='TIKTOK_UNREADABLE') return res.status(502).json({success:false,code:error.code,error:error.message});
   return res.status(502).json({success:false,error:'Profil TikTok tidak ditemukan atau sedang tidak dapat diakses.'});
  }
