@@ -41,26 +41,7 @@
 
   // Hero explore button scrolls to generation section.
   const exploreButton = document.querySelector('.btn-explore');
-  exploreButton?.addEventListener('click', () => $('explore')?.scrollIntoView({ behavior: 'smooth' }));
-
-  // Generation slider.
-  const slides = [...document.querySelectorAll('.slider .slide')];
-  let activeSlide = 0;
-  const sliderEl = document.querySelector('.slider');
-  function showSlide(index, dir = 'next') {
-    if (!slides.length) return;
-    if (sliderEl) sliderEl.dataset.dir = dir;
-    activeSlide = (index + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
-      slide.classList.remove('active');
-      if (i === activeSlide) {
-        void slide.offsetWidth; // restart the blur-slide animation
-        slide.classList.add('active');
-      }
-    });
-  }
-  document.querySelector('.slider .prev')?.addEventListener('click', () => showSlide(activeSlide - 1, 'prev'));
-  document.querySelector('.slider .next')?.addEventListener('click', () => showSlide(activeSlide + 1, 'next'));
+  exploreButton?.addEventListener('click', () => $('verified')?.scrollIntoView({ behavior: 'smooth' }));
 
   // Reveal animation, without blocking page interaction.
   // (CSS used to wait for `.active` while this added `.visible`, so the whole

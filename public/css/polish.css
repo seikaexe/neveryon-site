@@ -191,8 +191,6 @@ input, .form-input { font-family: var(--font-mono) !important; letter-spacing: 0
 #verified.subadmin-section { padding: 30px 16px 56px; margin-top: 0; }
 #verified .member-section-title { margin: 0 0 6px; }
 #verified .verified-members { margin-top: 14px; }
-#explore { min-height: auto; padding-bottom: 12px; }
-#member-count { padding-top: 36px; padding-bottom: 0; }
 .members-empty { margin: 0; }
 
 /* ---------- Nickname generator: unlabeled cards, clean placeholder ---------- */
