@@ -1,10 +1,8 @@
 // @ts-nocheck
 // Aturan seleksi Neveryon (dipakai /api/members dan /api/join):
 //   1. Nickname TikTok mengandung "Neveryon" (termasuk "Neveryone") atau "NV" sebagai kata sendiri.
-//   2. Sudah memposting minimal MIN_VIDEOS video.
+//   2. Jumlah pengikut masuk rentang Gen (lihat INTRUCTION.md).
 // Data diambil langsung dari profil TikTok, bukan dari input pengguna.
-
-export const MIN_VIDEOS = 10;
 
 function fold(value: unknown): string {
   // Huruf besar/kecil, aksen, dan variasi Unicode (𝐍𝐕, ＮＶ, dll.) disamakan.
@@ -18,19 +16,6 @@ export function nicknameEligible(nickname: unknown): boolean {
   if (text.replace(/[^a-z0-9]/g, '').includes('neveryon')) return true;
   // "NV" harus berdiri sendiri (tidak dihitung di dalam kata seperti "Canvas" atau "Envy").
   return /(?<![a-z])nv(?![a-z])/.test(text);
-}
-
-export type Eligibility = { ok: boolean; reason?: 'nickname' | 'videos' | 'unreadable'; videos: number };
-
-/** Pengecekan nyata terhadap profil TikTok hasil getProfile(). */
-export function checkEligibility(profile: any): Eligibility {
-  const nickname = String(profile?.user?.nickname || '').trim();
-  // HTML profil bisa tidak memuat statistik yang diperlukan untuk seleksi.
-  if (!nickname || profile?.partial) return { ok: false, reason: 'unreadable', videos: 0 };
-  const videos = Number(profile?.stats?.videoCount || 0);
-  if (!nicknameEligible(nickname)) return { ok: false, reason: 'nickname', videos };
-  if (!(videos >= MIN_VIDEOS)) return { ok: false, reason: 'videos', videos };
-  return { ok: true, videos };
 }
 
 export function getGeneration(followers: number): string {

@@ -2,9 +2,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getProfile } from '../src/tiktok';
 import { readMembers } from '../src/db';
-import { checkEligibility } from '../src/eligibility';
-
-import { getGeneration } from '../src/eligibility';
+import { nicknameEligible, getGeneration } from '../src/eligibility';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method tidak diizinkan.' });
@@ -20,16 +18,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (result.status !== 'fulfilled') return [];
     const profile = result.value;
     const nickname = String(profile?.user?.nickname || '').trim();
-    if (!checkEligibility(profile).ok) return [];
     const stats = profile?.stats || {};
-    const followers = Number(stats.followerCount || 0);
+    const followers = stats.followerCount;
+    if (!nicknameEligible(nickname) || !getGeneration(followers)) return [];
     return [{
       username: String(profile.user.uniqueId || usernames[index]),
       nickname,
       avatar: String(profile.user.avatarLarger || profile.user.avatarMedium || ''),
       followers,
       likes: Number(stats.heartCount || stats.heart || 0),
-      videos: Number(stats.videoCount || 0),
+      videos: stats.videoCount,
       generation: getGeneration(followers) || 'Belum masuk rentang gen'
     }];
   });

@@ -1,7 +1,6 @@
 // @ts-nocheck
 // Pengambil data TikTok untuk endpoint /api/tiktok-profile dan /api/tiktok-video.
 //
-// Strategi berlapis (provider chain):
 //   Profil/video: HTML TikTok langsung. Tidak memakai API key atau layanan pihak ketiga.
 //
 // Hasil akhirnya diseragamkan supaya bentuknya sama dengan response asli
@@ -97,21 +96,56 @@ function extractHydration(html, key) {
 
 async function profileViaScrape(username) {
   const html = await getText(`https://www.tiktok.com/@${encodeURIComponent(username)}`);
+  if (/SlardarWAF|_wafchallengeid|captcha-verify-container/i.test(html)) {
+    const error = new Error('TikTok memblokir akses otomatis dari server. Profil dan syarat masuk belum dapat diverifikasi.');
+    error.code = 'TIKTOK_BLOCKED';
+    throw error;
+  }
   const detail = extractHydration(html, 'webapp.user-detail');
   const info = detail?.userInfo;
-  if (!info?.user) throw new Error('Gagal membaca data akun TikTok!');
+  if (!info?.user) {
+    const error = new Error('Data profil tidak tersedia dalam HTML TikTok. Coba lagi nanti atau pastikan akun dapat diakses publik.');
+    error.code = 'TIKTOK_UNREADABLE';
+    throw error;
+  }
   const u = pickUser({ ...info.user, createTime: info.user.createTime });
   return { success: true, user: u, stats: pickStats(info.stats) };
+}
+
+// Halaman embed TikTok tidak memakai WAF, tetapi hanya memuat foto, nickname, pengikut,
+// mengikuti, dan like. Jumlah video/teman tidak tersedia di sana.
+async function profileViaEmbed(username) {
+  const html = await getText(`https://www.tiktok.com/embed/@${encodeURIComponent(username)}`);
+  const script = html.match(/<script\b[^>]*\sid\s*=\s*["']__FRONTITY_CONNECT_STATE__["'][^>]*>([\s\S]*?)<\/script>/);
+  let state = null;
+  try { state = script ? JSON.parse(script[1]) : null; } catch { /* HTML berubah */ }
+  const userInfo = Object.values(state?.source?.data || {}).find((page) => page?.userInfo)?.userInfo;
+  if (!userInfo?.uniqueId || !userInfo.nickname) {
+    const error = new Error('Profil TikTok tidak dapat dibaca dari halaman publik TikTok.');
+    error.code = 'TIKTOK_UNREADABLE';
+    throw error;
+  }
+  return {
+    success: true,
+    partial: true,
+    user: pickUser({ ...userInfo, avatarLarger: userInfo.avatarThumbUrl, avatarMedium: userInfo.avatarThumbUrl }),
+    stats: pickStats(userInfo),
+  };
 }
 
 export async function getProfile(rawUsername) {
   const username = normalizeUsername(rawUsername);
   if (!/^[a-z0-9._]{1,24}$/.test(username)) throw new Error('Username TikTok tidak valid.');
 
-  // shortcut: hanya membaca data yang ada di HTML publik; sesuaikan parser jika TikTok mengubah formatnya.
-  const out = await profileViaScrape(username);
+  // shortcut: membaca HTML publik TikTok; sesuaikan parser jika format halaman berubah.
+  let out;
+  try {
+    out = await profileViaScrape(username);
+  } catch {
+    out = await profileViaEmbed(username);
+  }
   if (out.user.uniqueId.toLowerCase() !== username || !out.user.nickname) throw new Error('Profil TikTok tidak terbaca.');
-  return { ...out, partial: out.stats.followerCount === null || out.stats.videoCount === null };
+  return { ...out, partial: out.partial || out.stats.followerCount === null };
 }
 
 // ---------- Video ----------

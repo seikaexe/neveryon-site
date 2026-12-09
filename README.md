@@ -52,4 +52,10 @@ URL bersih: `/`, `/tools`, `/join`.
 
 Repo website dan database dapat sama-sama privat. Beri instalasi GitHub Vercel akses ke repo website; token runtime hanya perlu akses ke repo database.
 
+### Sumber data TikTok
+
+Profil dan video diambil langsung dari HTML publik TikTok, tanpa API key dan tanpa layanan pihak ketiga. Jika TikTok menampilkan tantangan WAF, profil dibaca dari halaman `/embed/@user` milik TikTok. Halaman embed tidak memuat jumlah video total dan jumlah teman, jadi keduanya tampil sebagai `—`.
+
+Seleksi: nickname mengandung `Neveryon`/`NV` dan jumlah pengikut masuk rentang Gen. Pengujian: `npm test` (butuh Node 22).
+
 Seleksi memeriksa profil publik, bukan kepemilikan akun TikTok. Tautan undangan dapat dibagikan kembali oleh penerimanya. Aktifkan rate limiting untuk `/api/join` di Vercel sebelum membuka trafik publik.

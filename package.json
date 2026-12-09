@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vercel dev",
-    "build": "tsc --noEmit"
+    "build": "tsc --noEmit",
+    "test": "node --experimental-strip-types --experimental-loader ./test/ts-resolver.mjs --test test/*.test.mjs"
   },
   "devDependencies": {
     "@vercel/node": "^5.3.0",

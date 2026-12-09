@@ -92,7 +92,8 @@
   }
 
   function number(value) {
-    return new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value || 0));
+    if (value === null || value === undefined) return '—';
+    return new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value));
   }
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (c) => ({
