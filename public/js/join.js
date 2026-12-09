@@ -41,14 +41,18 @@
         throw new Error(reason || `Server /api/join gagal (HTTP ${response.status}). Coba lagi beberapa saat lagi.`);
       }
       $('resultUsername').textContent = `@${payload.username}`;
-      $('resultNickname').textContent = payload.nickname;
+      $('resultNickname').textContent = payload.nickname || '-';
       const profile = payload.profile || {};
       const avatar = $('resultAvatar');
       const source = /^https:\/\//i.test(profile.avatar) ? profile.avatar : '/images/logo.png';
       avatar.src = source;
       avatar.hidden = false;
       const display = value => Number.isSafeInteger(value) ? value.toLocaleString('id-ID') : '—';
-      $('resultStats').textContent = `${profile.generation || 'Belum masuk Gen'} · ${display(profile.followers)} pengikut · ${display(profile.friends)} teman · ${display(profile.likes)} suka · ${display(payload.videos)} video`;
+      $('resultGeneration').textContent = profile.generation || 'Belum masuk Gen';
+      $('statFollowers').textContent = display(profile.followers);
+      $('statFriends').textContent = display(profile.friends);
+      $('statLikes').textContent = display(profile.likes);
+      $('statVideos').textContent = display(payload.videos);
       const group = $('joinGroupBtn');
       group.removeAttribute('href');
       if (payload.eligible) group.href = profile.groupUrl;

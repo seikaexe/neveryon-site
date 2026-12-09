@@ -393,13 +393,34 @@ html, body {
 
 /* Vercel nickname-only selection flow */
 .selection-note{font-size:11px;line-height:1.6;color:rgba(255,255,255,.62);margin-top:14px}
-.profile-result{margin-top:18px}.profile-result .form-input{min-height:42px;display:flex;align-items:center}
+.profile-result{margin-top:14px}
 #continueToGroup:disabled{opacity:.45;cursor:not-allowed}
 .step-panel{display:none}.step-panel.active{display:block}
 
 .main-container { margin-top: 74px; }
-#resultAvatar { aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
+
 
 .profile-card { position: fixed; inset: 0; margin: auto; width: calc(100% - 32px); height: fit-content; max-height: calc(100% - 32px); overflow: auto; color: #eee; background: #19191c; padding-top: 48px; }
 .profile-card::backdrop { background: rgba(0, 0, 0, .65); }
 .modal-close { position: absolute; top: 6px; right: 8px; width: 44px; height: 44px; color: inherit; background: transparent; border: 0; font-size: 28px; cursor: pointer; }
+
+/* ---- Profile TikTok result card: structured & centered ---- */
+.profile-card { max-width: 380px; text-align: center; padding: 52px 22px 22px; }
+.profile-card #profileTitle { font-size: 15px; margin: 0 0 6px; }
+.profile-card #resultMessage { margin: 0 0 14px; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: rgba(255,255,255,.82); font-size: 12px; line-height: 1.5; }
+.profile-card #resultMessage:empty { display: none; }
+.pr-head { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pr-head #resultAvatar { width: 104px; height: 104px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); box-shadow: 0 0 0 5px rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.45); margin-bottom: 8px; background: #111; }
+.pr-head #resultAvatar[hidden] { display: none; }
+.pr-nickname { margin: 0; max-width: 100%; font-size: 17px; font-weight: 700; color: #fff; overflow-wrap: anywhere; }
+.pr-username { margin: 0 !important; font-size: 12.5px !important; color: rgba(255,255,255,.6) !important; font-family: var(--font-mono, monospace); overflow-wrap: anywhere; }
+.pr-gen { margin-top: 4px; padding: 5px 14px; border-radius: 999px; background: rgba(168,85,247,.14); border: 1px solid rgba(168,85,247,.32); color: #d8b4fe; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.pr-stats { display: grid; grid-template-columns: repeat(2, 1fr); margin-top: 18px; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; background: rgba(255,255,255,.04); overflow: hidden; }
+.pr-stats div { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 13px 6px; }
+.pr-stats div:nth-child(even) { border-left: 1px solid rgba(255,255,255,.1); }
+.pr-stats div:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.1); }
+.pr-stats strong { font-size: 16px; color: #fff; }
+.pr-stats span { font-size: 10.5px; color: rgba(255,255,255,.55); letter-spacing: .04em; }
+.profile-card .actions { margin-top: 18px; }
+.profile-card .actions .btn { width: 100%; padding: 11px 20px; }
+@media (min-width: 420px) { .pr-stats { grid-template-columns: repeat(4, 1fr); } .pr-stats div:nth-child(n+3) { border-top: 0; } .pr-stats div:nth-child(even), .pr-stats div + div { border-left: 1px solid rgba(255,255,255,.1); } .profile-card { max-width: 420px; } }

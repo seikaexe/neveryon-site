@@ -104,9 +104,17 @@ input, .form-input { font-family: var(--font-mono) !important; letter-spacing: 0
 
 /* Info modal */
 @keyframes modalBackdrop { from { opacity: 0; } to { opacity: 1; } }
-@keyframes modalCard { from { opacity: 0; filter: blur(14px); transform: translate3d(0,22px,0) scale(.94); } to { opacity: 1; filter: blur(0); transform: none; } }
+@keyframes modalCard { from { opacity: 0; filter: blur(14px); transform: translate3d(0,22px,0) scale(.94); } to { opacity: 1; filter: blur(0); transform: translate3d(0,0,0) scale(1); } }
 .modal { animation: modalBackdrop .35s ease-out both !important; }
 .modal .modal-content { animation: modalCard .6s var(--ease-out) both; }
+/* Modal is a flex container: the card is always centered in the viewport.
+   (Old version used top/left 50% + translate, which the animation's final
+   `transform: none` cancelled, so the card landed off-center.) */
+.modal { box-sizing: border-box; display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; overscroll-behavior: contain; }
+.modal.open { display: flex !important; }
+.modal .modal-content { box-sizing: border-box; position: relative; top: auto; left: auto; transform: none; margin: auto; width: 100%; max-width: 360px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.modal-close-btn { position: absolute; top: 8px; right: 10px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: #aaa; font-size: 24px; line-height: 1; background: rgba(255,255,255,.06); }
+.modal-close-btn:hover { color: #fff; background: rgba(255,255,255,.14); }
 
 /* Member cards: staggered blur-in */
 .verified-member-card {

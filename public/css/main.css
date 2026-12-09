@@ -1247,18 +1247,20 @@ tbody tr {
 .hero-section{padding-top:58px}
 .member-section-title{color:#fff;font-weight:850;font-size:2rem;margin-bottom:8px}
 .member-section-desc{font-size:.95rem;color:#999;margin:0 auto 28px}
-.verified-members{width:min(100% - 32px,1000px);margin:28px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;text-align:left}
-.verified-member-card{padding:18px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(18,18,20,.78);box-shadow:0 12px 30px rgba(0,0,0,.28)}
-.member-avatar{width:78px;height:78px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.2);display:block;margin-bottom:12px}
-.member-identity h3{font-size:1.12rem;margin:0 0 4px;color:#fff}
-.member-username{font-size:.85rem!important;margin:0 0 8px!important;color:#aaa!important}
-.member-generation{display:inline-flex;padding:5px 10px;border-radius:999px;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.3);font-size:11px;color:#d8b4fe}
-.member-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
-.member-stats div{display:flex;flex-direction:column;gap:3px;padding:10px 6px;border-radius:10px;background:rgba(255,255,255,.04);text-align:center}
+.verified-members{width:min(100% - 32px,1000px);margin:28px auto 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,300px));justify-content:center;gap:18px}
+.verified-member-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 20px 20px;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:linear-gradient(180deg,rgba(28,28,32,.85),rgba(16,16,18,.85));box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.member-avatar{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 14px;border:2px solid rgba(255,255,255,.22);box-shadow:0 0 0 5px rgba(255,255,255,.05),0 10px 24px rgba(0,0,0,.45);background:#111}
+.member-identity{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;min-width:0}
+.member-identity h3{font-size:1.15rem;margin:0;color:#fff;max-width:100%;overflow-wrap:anywhere}
+.member-username{font-size:.85rem!important;margin:0!important;color:#aaa!important;max-width:100%;overflow-wrap:anywhere;font-family:var(--font-mono,monospace)}
+.member-generation{display:inline-flex;align-items:center;margin-top:2px;padding:5px 14px;border-radius:999px;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.32);font-size:11px;font-weight:700;letter-spacing:.04em;color:#d8b4fe}
+.member-stats{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin:18px 0 16px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.03);overflow:hidden}
+.member-stats div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px}
+.member-stats div+div{border-left:1px solid rgba(255,255,255,.08)}
 .member-stats strong{font-size:1rem;color:#fff}
-.member-stats span{font-size:10px;color:#999}
-.tiktok-profile-link{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid rgba(255,255,255,.12);border-radius:11px;color:#fff;text-decoration:none;font-size:13px;background:rgba(255,255,255,.035)}
-.tiktok-profile-link svg{width:21px;height:21px;flex:none}
+.member-stats span{font-size:10px;color:#999;letter-spacing:.04em}
+.tiktok-profile-link{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:auto;padding:11px 12px;border:1px solid rgba(255,255,255,.14);border-radius:12px;color:#fff;text-decoration:none;font-size:13px;font-weight:600;background:rgba(255,255,255,.04)}
+.tiktok-profile-link svg{width:19px;height:19px;flex:none}
 .tiktok-profile-link:hover{background:rgba(255,255,255,.09)}
 .members-loading,.members-empty{grid-column:1/-1;text-align:center;color:#999;padding:22px;border:1px dashed rgba(255,255,255,.15);border-radius:14px;font-size:13px}
 @media(max-width:600px){.site-nav{top:8px;padding:9px 12px}.nav-links{gap:10px}.nav-links a{font-size:11px}.nav-brand{font-size:12px}.hero-section{padding-top:68px}.member-section-title{font-size:1.6rem}}

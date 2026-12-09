@@ -21,26 +21,21 @@
 
   // Glass click / typing sound now lives in assets/js/sound.js (shared by all pages).
 
-  // Info modal closes only when the user clicks the empty/backdrop area.
+  // Info modal: centered in the viewport, closes via backdrop, ×, or Escape.
   const infoButton = document.querySelector('.btn-secondary');
   const modal = $('modalInfo');
   if (infoButton && modal) {
-    infoButton.addEventListener('click', (event) => {
-      event.preventDefault();
-      modal.style.display = 'block';
-      modal.setAttribute('aria-hidden', 'false');
-    });
-    modal.addEventListener('click', (event) => {
-      if (event.target === modal) {
-        modal.style.display = 'none';
-        modal.setAttribute('aria-hidden', 'true');
-      }
-    });
+    const setModal = (open) => {
+      modal.classList.toggle('open', open);
+      modal.setAttribute('aria-hidden', open ? 'false' : 'true');
+      document.body.classList.toggle('no-scroll', open);
+      document.documentElement.classList.toggle('no-scroll', open);
+    };
+    infoButton.addEventListener('click', (event) => { event.preventDefault(); setModal(true); });
+    $('modalInfoClose')?.addEventListener('click', () => setModal(false));
+    modal.addEventListener('click', (event) => { if (event.target === modal) setModal(false); });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && modal.style.display === 'block') {
-        modal.style.display = 'none';
-        modal.setAttribute('aria-hidden', 'true');
-      }
+      if (event.key === 'Escape' && modal.classList.contains('open')) setModal(false);
     });
   }
 
