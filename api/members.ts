@@ -2,14 +2,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getProfile } from '../src/tiktok';
 import { readMembers } from '../src/db';
+import { checkEligibility } from '../src/eligibility';
 
-function normalizeNickname(value: string): string {
-  return String(value || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
-}
-function isVerifiedNickname(value: string): boolean {
-  const nickname = normalizeNickname(value);
-  return nickname.includes('neveryone') || nickname.includes('nv');
-}
 function getGeneration(followers: number): string {
   if (followers >= 1000) return 'Gen 1';
   if (followers >= 300 && followers <= 500) return 'Gen 2';
@@ -27,7 +21,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (result.status !== 'fulfilled') return [];
     const profile = result.value;
     const nickname = String(profile?.user?.nickname || '').trim();
-    if (!isVerifiedNickname(nickname)) return [];
+    if (!checkEligibility(profile).ok) return [];
     const stats = profile?.stats || {};
     const followers = Number(stats.followerCount || 0);
     return [{

@@ -112,9 +112,10 @@
     try {
       const response = await fetch('/api/members', { headers: { Accept: 'application/json' } });
       const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || 'Gagal memuat member.');
-      if (!data.members.length) {
-        root.innerHTML = '<p class="members-empty">Belum ada member terdaftar.</p>';
+      // Error dari server bisa berupa objek ({error:{code,message}}), jangan dijadikan teks.
+      if (!response.ok || !data || !data.success || !Array.isArray(data.members) || !data.members.length) {
+
+        root.innerHTML = '<p class="members-empty">Belum ada member</p>';
         return;
       }
       root.innerHTML = data.members.map((member, index) => {
@@ -139,7 +140,7 @@
         </article>`;
       }).join('');
     } catch (error) {
-      root.innerHTML = `<p class="members-empty">${escapeHtml(error.message || 'Gagal memuat daftar member.')}</p>`;
+      root.innerHTML = '<p class="members-empty">Belum ada member</p>';
     }
   }
   loadMembers();

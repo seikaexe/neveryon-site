@@ -137,7 +137,7 @@ async function profileViaOembed(username) {
   const authorUrl = json.author_url || '';
   const uid = (authorUrl.match(/@([^/?#]+)/) || [])[1] || username;
   const user = pickUser({ uniqueId: uid, nickname: json.author_name });
-  return { success: true, user, stats: pickStats({}) };
+  return { success: true, partial: true, user, stats: pickStats({}) };
 }
 
 // r.jina.ai membaca halaman lewat server mereka, jadi tidak kena blokir IP datacenter.
