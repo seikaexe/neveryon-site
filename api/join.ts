@@ -1,8 +1,8 @@
 // @ts-nocheck
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getProfile, normalizeUsername } from '../src/tiktok';
-import { registerMember } from '../src/db';
-import { nicknameEligible, getGeneration } from '../src/eligibility';
+import { getProfile, normalizeUsername } from '../src/tiktok.js';
+import { registerMember } from '../src/db.js';
+import { nicknameEligible, getGeneration } from '../src/eligibility.js';
 export default async function handler(req: VercelRequest,res: VercelResponse) {
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='POST') return res.status(405).json({success:false,error:'Method tidak diizinkan.'});

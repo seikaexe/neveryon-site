@@ -7,8 +7,14 @@
     const progress = $('stepProgress');
     if (progress) progress.style.width = `${((step - 1) / 2) * 100}%`;
   }
+  // Pesan error bisa berupa string (API kita) atau objek {code,message} (error platform Vercel).
   function messageOf(value, fallback) {
-    return typeof value === 'string' && value ? value : fallback;
+    if (typeof value === 'string' && value) return value;
+    if (value && typeof value === 'object') {
+      const text = [value.code, value.message].filter((part) => typeof part === 'string' && part).join(': ');
+      if (text) return text;
+    }
+    return fallback;
   }
   async function checkProfile() {
     if ($('checkProfileBtn').disabled) return;
@@ -27,8 +33,13 @@
     $('profileModal').showModal();
     try {
       const response = await fetch(`/api/join?username=${encodeURIComponent(username)}`, { method: 'POST', headers: { Accept: 'application/json' } });
-      const payload = await response.json();
-      if (!response.ok || !payload.success) throw new Error(messageOf(payload && payload.error, 'Akun tidak memenuhi syarat seleksi.'));
+      const raw = await response.text();
+      let payload = null;
+      try { payload = JSON.parse(raw); } catch { /* bukan JSON */ }
+      if (!response.ok || !payload || !payload.success) {
+        const reason = messageOf(payload && payload.error, '');
+        throw new Error(reason || `Server /api/join gagal (HTTP ${response.status}). Coba lagi beberapa saat lagi.`);
+      }
       $('resultUsername').textContent = `@${payload.username}`;
       $('resultNickname').textContent = payload.nickname;
       const profile = payload.profile || {};

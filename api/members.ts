@@ -1,8 +1,8 @@
 // @ts-nocheck
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getProfile } from '../src/tiktok';
-import { readMembers } from '../src/db';
-import { nicknameEligible, getGeneration } from '../src/eligibility';
+import { getProfile } from '../src/tiktok.js';
+import { readMembers } from '../src/db.js';
+import { nicknameEligible, getGeneration } from '../src/eligibility.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') return res.status(405).json({ success: false, error: 'Method tidak diizinkan.' });

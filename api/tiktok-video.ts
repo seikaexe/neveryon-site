@@ -1,7 +1,7 @@
 // @ts-nocheck
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getVideo } from '../src/tiktok';
-import { encryptJson } from '../src/crypto';
+import { getVideo } from '../src/tiktok.js';
+import { encryptJson } from '../src/crypto.js';
 export default async function handler(req: VercelRequest, res: VercelResponse) {
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='GET') return res.status(405).json({success:false,error:'Method tidak diizinkan.'});
