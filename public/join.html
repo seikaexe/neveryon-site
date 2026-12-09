@@ -2,19 +2,28 @@
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta name="theme-color" content="#0f0f11">
 <title>Neveryon Clan - Join</title><meta name="robots" content="noindex,nofollow"><meta property="og:title" content="Neveryon Clan - Join"><meta property="og:image" content="/images/pfp-selection.jpeg">
-<link rel="icon" type="image/png" href="/images/pfp-selection.png"><link rel="stylesheet" href="/css/join.css">
+<link rel="icon" type="image/png" href="/images/pfp-selection.png"><link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/join.css?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/polish.css"></head><body>
-<main class="main-container"><section class="card">
+<nav class='site-nav' aria-label='Navigasi utama'>
+            <a class='nav-brand' href='/' aria-label='Neveryon beranda'><img src='/images/logo.png' alt='' width='52' height='36'><span>NEVERYON</span></a>
+            <div class='nav-links'>
+                <a href='/#explore'>Generasi</a>
+                <a href='/#verified'>Member</a>
+                <a href='/tools'>Tools</a>
+                <a href='/join'>Join</a>
+            </div>
+        </nav>
+<main class="main-container"><section class="join-card">
 <div class="stepper"><div class="stepper-track"></div><div class="stepper-progress" id="stepProgress"></div><div class="step-dot active" id="dot1">1</div><div class="step-dot" id="dot2">2</div><div class="step-dot" id="dot3">3</div></div>
 <section class="step-panel active" id="step1"><h2>Seleksi Neveryon</h2><p>Masukkan username TikTok untuk memeriksa nickname dan jumlah video akun.</p>
 <div class="form-group"><label for="ttUsername">Username TikTok</label><input id="ttUsername" class="form-input" type="text" placeholder="@username" autocomplete="off" spellcheck="false" maxlength="64"></div>
 <div class="actions"><button class="btn primary" id="checkProfileBtn" type="button">Periksa Akun</button></div><div id="profileErrorMsg" class="error-msg" role="alert"></div>
-<p class="selection-note">Syarat: nickname mengandung <b>Neveryon</b> atau <b>NV</b> (huruf besar/kecil dan variasi Unicode tidak dibedakan) dan sudah memposting minimal <b>10 video</b>.</p></section>
+<p class="selection-note">Syarat: nickname mengandung <b>Neveryon</b> atau <b>NV</b> (huruf besar/kecil dan variasi Unicode tidak dibedakan) dan sudah memposting minimal <b>10 video</b>. Pengikut: Gen 1 ≥1.000, Gen 2 300–500, Gen 3 100–200.</p></section>
 <section class="step-panel" id="step2"><h2>Hasil Seleksi</h2><p id="resultMessage">Memeriksa nickname...</p>
-<div class="profile-result"><div class="form-group"><label>Username</label><div class="form-input" id="resultUsername">-</div></div><div class="form-group"><label>Nickname TikTok</label><div class="form-input" id="resultNickname">-</div></div></div>
+<div class="profile-result"><img id="resultAvatar" width="120" height="120" referrerpolicy="no-referrer" alt="Foto profil TikTok" hidden><div class="form-group"><label>Username</label><div class="form-input" id="resultUsername">-</div></div><div class="form-group"><label>Nickname TikTok</label><div class="form-input" id="resultNickname">-</div></div><div class="form-group"><label>Statistik</label><div class="form-input" id="resultStats">-</div></div></div>
 <div class="actions"><button class="btn" id="backToUsername" type="button">Kembali</button><button class="btn primary" id="continueToGroup" type="button" disabled>Lanjut</button></div><div id="resultErrorMsg" class="error-msg" role="alert"></div></section>
-<section class="step-panel" id="step3"><h2>Selamat, Anda Lolos!</h2><p>Akun TikTok memenuhi kriteria seleksi Neveryon.</p><div class="actions"><a class="btn primary" id="joinGroupBtn" href="https://chat.whatsapp.com/JUuJmx9XtOe2pyp32ZVXi6" target="_blank" rel="noopener noreferrer">Gabung Grup WhatsApp</a></div></section>
+<section class="step-panel" id="step3"><h2>Selamat, Anda Lolos!</h2><p>Akun TikTok memenuhi kriteria seleksi Neveryon.</p><div class="actions"><a class="btn primary" id="joinGroupBtn" target="_blank" rel="noopener noreferrer">Gabung Grup WhatsApp</a></div></section>
 </section><footer class="footer"><span class="version">Neveryon Clan</span> | <a href="https://www.tiktok.com/@neveryonclan7" target="_blank" rel="noopener">TikTok Account</a></footer></main>
 <script src="/js/sound.js"></script><script src="/js/join.js"></script></body></html>

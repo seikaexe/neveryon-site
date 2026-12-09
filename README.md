@@ -28,10 +28,9 @@ Env (Vercel → Settings → Environment Variables):
 
 | Nama | Wajib | Keterangan |
 |---|---|---|
-| `GITHUB_TOKEN` | opsional | Fine-grained PAT, repo `neveryon-db` saja, izin **Contents: Read and write**. Tanpa ini, member harus ditambah manual dan join tidak mencatat otomatis. |
+| `GITHUB_TOKEN` | wajib | Fine-grained PAT khusus repo `neveryon-db`, izin **Contents: Read and write**. Simpan hanya di pengaturan server Vercel. |
 | `DB_REPO` / `DB_BRANCH` / `DB_FILE` | tidak | Default `seikaexe/neveryon-db` / `main` / `members.json` |
 | `API_SECRET` | disarankan | Kunci enkripsi response TikTok |
-| `RAPIDAPI_KEY`, `RAPIDAPI_HOST` | tidak | Cadangan provider TikTok |
 
 ## Deploy
 
@@ -45,8 +44,12 @@ Lokal: `npm install && npx vercel dev`.
 
 - `GET /api/health`
 - `GET /api/members`
-- `GET /api/join?username=…`
+- `POST /api/join?username=…`
 - `GET /api/tiktok-profile?user=…`
 - `GET /api/tiktok-video?url=…`
 
 URL bersih: `/`, `/tools`, `/join`.
+
+Repo website dan database dapat sama-sama privat. Beri instalasi GitHub Vercel akses ke repo website; token runtime hanya perlu akses ke repo database.
+
+Seleksi memeriksa profil publik, bukan kepemilikan akun TikTok. Tautan undangan dapat dibagikan kembali oleh penerimanya. Aktifkan rate limiting untuk `/api/join` di Vercel sebelum membuka trafik publik.

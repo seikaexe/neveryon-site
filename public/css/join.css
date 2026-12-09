@@ -126,7 +126,7 @@ button {
     padding: 0;
 }
 
-.card {
+.join-card {
     -webkit-backdrop-filter: blur(22px);
     backdrop-filter: blur(16px);
     background: rgba(25, 25, 28, 0.65);
@@ -143,14 +143,14 @@ button {
     width: 100%;
 }
 
-.card h1, .card h2 {
+.join-card h1, .join-card h2 {
     font-size: 17px;
     font-weight: 500;
     letter-spacing: 0.8px;
     margin: 0 0 10px;
 }
 
-.card p {
+.join-card p {
     color: rgba(255, 255, 255, 0.6);
     font-size: 11px;
     font-weight: 300;
@@ -380,14 +380,13 @@ html, body {
         font-size: 12px;
         padding: 8px 16px;
     }
-    .card {
-        margin-top: 150px;
+    .join-card {
         max-width: 340px;
         padding: 22px 20px;
         transform: none;
         width: 100%;
     }
-    .card h1, .card h2 {
+    .join-card h1, .join-card h2 {
         font-size: 15px;
     }
 }
@@ -397,3 +396,6 @@ html, body {
 .profile-result{margin-top:18px}.profile-result .form-input{min-height:42px;display:flex;align-items:center}
 #continueToGroup:disabled{opacity:.45;cursor:not-allowed}
 .step-panel{display:none}.step-panel.active{display:block}
+
+.main-container { margin-top: 74px; }
+#resultAvatar { aspect-ratio: 1; object-fit: cover; border-radius: 14px; }

@@ -7,7 +7,7 @@
   let ctx = null;
   let out = null;
   let noise = null;
-  let lastPlay = 0;
+  let lastPlay = -Infinity;
 
   function init() {
     if (ctx) return ctx;
@@ -42,16 +42,16 @@
   function glass(kind) {
     const c = init();
     if (!c) return;
-    if (c.state === 'suspended') c.resume();
+    if (c.state === 'suspended') c.resume().catch(() => {});
 
     const now = c.currentTime;
     if (now - lastPlay < 0.018) return; // avoid machine-gun stacking
     lastPlay = now;
 
     const key = kind === 'key';
-    const base = (key ? 2650 : 2050) * (1 + (Math.random() - 0.5) * 0.14);
+    const base = (key ? 1950 : 1550) * (1 + (Math.random() - 0.5) * 0.14);
     const ring = key ? 0.085 : 0.2;
-    const level = key ? 0.075 : 0.13;
+    const level = key ? 0.035 : 0.065;
 
     PARTIALS.forEach(([ratio, amp, decay]) => {
       const osc = c.createOscillator();
@@ -61,7 +61,7 @@
       // a hair of pitch fall makes it feel "struck" instead of beeped
       osc.frequency.exponentialRampToValueAtTime(base * ratio * 0.992, now + ring);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(level * amp, now + 0.0012);
+      gain.gain.linearRampToValueAtTime(level * amp, now + 0.004);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + ring * decay + 0.02);
       osc.connect(gain);
       gain.connect(out);
@@ -77,7 +77,7 @@
     band.frequency.value = key ? 7200 : 5600;
     band.Q.value = 1.1;
     const ng = c.createGain();
-    ng.gain.setValueAtTime(key ? 0.05 : 0.09, now);
+    ng.gain.setValueAtTime(key ? 0.016 : 0.028, now);
     ng.gain.exponentialRampToValueAtTime(0.0001, now + (key ? 0.012 : 0.02));
     src.connect(band);
     band.connect(ng);
@@ -89,7 +89,7 @@
   window.NeveryonSound = { click: () => glass('click'), key: () => glass('key') };
 
   // Unlock audio on the very first touch/click (browser autoplay policy).
-  const unlock = () => { try { init(); ctx.state === 'suspended' && ctx.resume(); } catch (_) {} };
+  const unlock = () => { try { init(); ctx.state === 'suspended' && ctx.resume().catch(() => {}); } catch (_) {} };
   ['pointerdown', 'keydown', 'touchstart'].forEach((t) =>
     document.addEventListener(t, unlock, { once: true, passive: true, capture: true }));
 

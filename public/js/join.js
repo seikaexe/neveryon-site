@@ -1,27 +1,18 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const state = { username: '', nickname: '', passed: false };
   function showStep(step) {
     document.querySelectorAll('.step-panel').forEach((panel) => panel.classList.toggle('active', panel.id === `step${step}`));
     document.querySelectorAll('.step-dot').forEach((dot, index) => dot.classList.toggle('active', index < step));
     const progress = $('stepProgress');
     if (progress) progress.style.width = `${((step - 1) / 2) * 100}%`;
   }
-  // Sama dengan src/eligibility.ts. Keputusan akhir (nickname + minimal 10 video) ada di server.
-  function nicknameEligible(nickname) {
-    const text = String(nickname || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    if (text.replace(/[^a-z0-9]/g, '').includes('neveryon')) return true;
-    return /(?<![a-z])nv(?![a-z])/.test(text);
-  }
   function messageOf(value, fallback) {
     return typeof value === 'string' && value ? value : fallback;
   }
   async function checkProfile() {
-    let username = String($('ttUsername').value || '').trim().replace(/^@+/, '');
-    const match = username.match(/tiktok\.com\/@([^/?#]+)/i);
-    if (match) username = match[1];
-    username = username.split(/[/?#]/)[0];
+    if ($('checkProfileBtn').disabled) return;
+    const username = $('ttUsername').value.trim();
     $('profileErrorMsg').textContent = '';
     $('checkProfileBtn').disabled = true;
     $('checkProfileBtn').textContent = 'Memeriksa...';
@@ -32,16 +23,24 @@
       return;
     }
     try {
-      const response = await fetch(`/api/join?username=${encodeURIComponent(username)}`, { headers: { Accept: 'application/json' } });
+      const response = await fetch(`/api/join?username=${encodeURIComponent(username)}`, { method: 'POST', headers: { Accept: 'application/json' } });
       const payload = await response.json();
       if (!response.ok || !payload.success) throw new Error(messageOf(payload && payload.error, 'Akun tidak memenuhi syarat seleksi.'));
-      state.username = payload.username;
-      state.nickname = payload.nickname;
-      state.passed = nicknameEligible(payload.nickname);
       $('resultUsername').textContent = `@${payload.username}`;
       $('resultNickname').textContent = payload.nickname;
-      $('resultMessage').textContent = 'Nickname dan jumlah video memenuhi kriteria seleksi.';
-      $('continueToGroup').disabled = !state.passed;
+      const profile = payload.profile || {};
+      const avatar = $('resultAvatar');
+      const source = /^https:\/\//i.test(profile.avatar) ? profile.avatar : '/images/logo.png';
+      avatar.src = source;
+      avatar.hidden = false;
+      const display = value => Number.isSafeInteger(value) ? value.toLocaleString('id-ID') : '—';
+      $('resultStats').textContent = `${profile.generation || 'Belum masuk Gen'} · ${display(profile.followers)} pengikut · ${display(profile.friends)} teman · ${display(profile.likes)} suka · ${display(payload.videos)} video`;
+      const group = $('joinGroupBtn');
+      group.removeAttribute('href');
+      if (payload.eligible) group.href = profile.groupUrl;
+      group.textContent = `Gabung ${profile.generation || 'Grup'}`;
+      $('resultMessage').textContent = payload.message;
+      $('continueToGroup').disabled = !payload.eligible;
       $('resultErrorMsg').textContent = '';
       showStep(2);
     } catch (error) {
@@ -54,5 +53,5 @@
   $('checkProfileBtn').addEventListener('click', checkProfile);
   $('ttUsername').addEventListener('keydown', (event) => { if (event.key === 'Enter') checkProfile(); });
   $('backToUsername').addEventListener('click', () => showStep(1));
-  $('continueToGroup').addEventListener('click', () => { if (state.passed && nicknameEligible(state.nickname)) showStep(3); });
+  $('continueToGroup').addEventListener('click', () => { if (!$('continueToGroup').disabled) showStep(3); });
 })();

@@ -94,13 +94,6 @@
   function number(value) {
     return new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(Number(value || 0));
   }
-  function generation(followers) {
-    const n = Number(followers || 0);
-    if (n >= 1000) return 'Gen 1';
-    if (n >= 300 && n <= 500) return 'Gen 2';
-    if (n >= 100 && n < 300) return 'Gen 3';
-    return 'Belum masuk rentang gen';
-  }
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -113,7 +106,8 @@
       const response = await fetch('/api/members', { headers: { Accept: 'application/json' } });
       const data = await response.json();
       // Error dari server bisa berupa objek ({error:{code,message}}), jangan dijadikan teks.
-      if (!response.ok || !data || !data.success || !Array.isArray(data.members) || !data.members.length) {
+      if (!response.ok || !data?.success || !Array.isArray(data.members)) throw new Error('Daftar member tidak tersedia.');
+      if (!data.members.length) {
 
         root.innerHTML = '<p class="members-empty">Belum ada member</p>';
         return;
@@ -140,7 +134,7 @@
         </article>`;
       }).join('');
     } catch (error) {
-      root.innerHTML = '<p class="members-empty">Belum ada member</p>';
+      root.innerHTML = '<p class="members-empty">Daftar member tidak tersedia.</p>';
     }
   }
   loadMembers();

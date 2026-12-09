@@ -94,11 +94,13 @@ input, .form-input { font-family: var(--font-mono) !important; letter-spacing: 0
 .btn:hover, .btn-join:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.45); }
 .btn:active, .btn-join:active, .slider button:active, .tiktok-profile-link:active { transform: scale(.95); transition-duration: .12s !important; }
 
-/* Slider: image/title blur-slide in the direction you navigate */
-@keyframes slideFromRight { from { opacity: 0; filter: blur(14px); transform: translate3d(34px,0,0) scale(.96); } to { opacity: 1; filter: blur(0); transform: none; } }
-@keyframes slideFromLeft  { from { opacity: 0; filter: blur(14px); transform: translate3d(-34px,0,0) scale(.96); } to { opacity: 1; filter: blur(0); transform: none; } }
-.slide.active { animation: slideFromRight .75s var(--ease-out) both; }
-.slider[data-dir='prev'] .slide.active { animation-name: slideFromLeft; }
+/* Slide by transform only; avoid animating expensive blur on mobile. */
+@keyframes slideFromRight { from { opacity: .35; transform: translateX(12%); } }
+@keyframes slideFromLeft { from { opacity: .35; transform: translateX(-12%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .slider .slide.active { animation: slideFromRight .32s var(--ease-out) both; }
+  .slider[data-dir='prev'] .slide.active { animation-name: slideFromLeft; }
+}
 
 /* Info modal */
 @keyframes modalBackdrop { from { opacity: 0; } to { opacity: 1; } }

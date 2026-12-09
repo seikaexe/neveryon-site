@@ -25,10 +25,18 @@ export type Eligibility = { ok: boolean; reason?: 'nickname' | 'videos' | 'unrea
 /** Pengecekan nyata terhadap profil TikTok hasil getProfile(). */
 export function checkEligibility(profile: any): Eligibility {
   const nickname = String(profile?.user?.nickname || '').trim();
-  // Provider cadangan (oEmbed) tidak membawa statistik: jumlah video tidak bisa dibuktikan.
+  // HTML profil bisa tidak memuat statistik yang diperlukan untuk seleksi.
   if (!nickname || profile?.partial) return { ok: false, reason: 'unreadable', videos: 0 };
   const videos = Number(profile?.stats?.videoCount || 0);
   if (!nicknameEligible(nickname)) return { ok: false, reason: 'nickname', videos };
   if (!(videos >= MIN_VIDEOS)) return { ok: false, reason: 'videos', videos };
   return { ok: true, videos };
+}
+
+export function getGeneration(followers: number): string {
+  if (!Number.isSafeInteger(followers)) return '';
+  if (followers >= 1000) return 'Gen 1';
+  if (followers >= 300 && followers <= 500) return 'Gen 2';
+  if (followers >= 100 && followers <= 200) return 'Gen 3';
+  return '';
 }
