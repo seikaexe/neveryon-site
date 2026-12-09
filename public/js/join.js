@@ -22,6 +22,9 @@
       $('checkProfileBtn').textContent = 'Periksa Akun';
       return;
     }
+    showStep(1);
+    $('resultMessage').textContent = 'Memeriksa akun TikTok…';
+    $('profileModal').showModal();
     try {
       const response = await fetch(`/api/join?username=${encodeURIComponent(username)}`, { method: 'POST', headers: { Accept: 'application/json' } });
       const payload = await response.json();
@@ -41,10 +44,9 @@
       group.textContent = `Gabung ${profile.generation || 'Grup'}`;
       $('resultMessage').textContent = payload.message;
       $('continueToGroup').disabled = !payload.eligible;
-      $('resultErrorMsg').textContent = '';
-      showStep(2);
+      if ($('profileModal').open) showStep(2);
     } catch (error) {
-      $('profileErrorMsg').textContent = error.message || 'Gagal memeriksa akun TikTok.';
+      $('resultMessage').textContent = error.message || 'Gagal memeriksa akun TikTok.';
     } finally {
       $('checkProfileBtn').disabled = false;
       $('checkProfileBtn').textContent = 'Periksa Akun';
@@ -52,6 +54,13 @@
   }
   $('checkProfileBtn').addEventListener('click', checkProfile);
   $('ttUsername').addEventListener('keydown', (event) => { if (event.key === 'Enter') checkProfile(); });
-  $('backToUsername').addEventListener('click', () => showStep(1));
-  $('continueToGroup').addEventListener('click', () => { if (!$('continueToGroup').disabled) showStep(3); });
+  $('profileModal').addEventListener('close', () => {
+    showStep(1);
+    $('ttUsername').focus();
+  });
+  $('continueToGroup').addEventListener('click', () => { if (!$('continueToGroup').disabled) {
+      $('resultMessage').textContent = '';
+      showStep(3);
+      $('joinGroupBtn').focus();
+    } });
 })();
